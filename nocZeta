@@ -1,0 +1,185 @@
+--[[
+    666 INFRASTRUCTURE - SUPREME VIP RELEASE (FINAL)
+    Key Protection: ACTIVATED (666OZ)
+    Core: Fishing System Manipulation & Identity Spoofing
+]]
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- [KEY SYSTEM GATEKEEPER]
+local Window = Rayfield:CreateWindow({
+    Name = "FISH ME | 666-OFFICIAL",
+    LoadingTitle = "INSTALLING BYPASS.",
+    LoadingSubtitle = "BY OFFICIAL / ZETA",
+    ConfigurationSaving = { Enabled = true, FolderName = "666VIP", FileName = "FishMe_Supreme" },
+    KeySystem = true,
+    KeySettings = {
+        Title = "666 GATE KEY",
+        Subtitle = "Enter the key",
+        Note = "Contact official if u don't know the key.",
+        FileName = "666 key",
+        SaveKey = true,
+        GrabKeyFromSite = false, -- Lu minta key-nya statis (666OZ)
+        Key = {"666OZ"} 
+    }
+})
+
+-- Services
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = game:GetService("Players").LocalPlayer
+local RunService = game:GetService("RunService")
+
+-- Fishing References
+local FishingYahiko = ReplicatedStorage:WaitForChild("FishingYahiko")
+local YahikoGiver = FishingYahiko:WaitForChild("YahikoGiver")
+local CastReplication = FishingYahiko:WaitForChild("CastReplication")
+local MinigameSystem = require(FishingYahiko.FishingModules.MinigameSystem)
+local ZoneSystem = require(FishingYahiko.FishingModules.FishingZoneSystem)
+
+-- States
+local Settings = {
+    MasterSwitch = false,
+    SpeedMode = "Normal",
+    BaseDelay = 0.5,
+    HideName = false,
+    HideLevel = false,
+    FakeName = "6Z", -- Default MC lu
+    FakeLevel = "999"
+}
+
+-- [STREAMER PROTECTION LOGIC - NO ERROR ZONE]
+RunService.Heartbeat:Connect(function()
+    if Settings.HideName or Settings.HideLevel then
+        pcall(function() -- Wrap in pcall biar ga error pas UI destroy/load
+            for _, v in pairs(LocalPlayer.PlayerGui:GetDescendants()) do
+                if v:IsA("TextLabel") or v:IsA("TextButton") then
+                    -- Spoof Name
+                    if Settings.HideName and (v.Text:find(LocalPlayer.Name) or v.Text:find(LocalPlayer.DisplayName)) then
+                        v.Text = v.Text:gsub(LocalPlayer.Name, Settings.FakeName):gsub(LocalPlayer.DisplayName, Settings.FakeName)
+                    end
+                    -- Spoof Level
+                    if Settings.HideLevel and (v.Text:find("Lvl") or v.Text:find("Level") or v.Text:find("LVL")) then
+                        v.Text = v.Text:gsub("%d+", Settings.FakeLevel)
+                    end
+                end
+            end
+            
+            -- Spoof Billboard (Nama di atas kepala)
+            local char = LocalPlayer.Character
+            if char and char:FindFirstChild("Head") then
+                for _, bbgui in pairs(char.Head:GetChildren()) do
+                    if bbgui:IsA("BillboardGui") then
+                        for _, label in pairs(bbgui:GetDescendants()) do
+                            if label:IsA("TextLabel") and Settings.HideName then
+                                label.Text = Settings.FakeName
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- [FISHING LOOP]
+local function InfiniteFishing()
+    while Settings.MasterSwitch do
+        local Rod = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool")
+        if Rod then
+            local targetPos = LocalPlayer.Character.HumanoidRootPart.Position + (LocalPlayer.Character.HumanoidRootPart.CFrame.LookVector * 20)
+            
+            -- Lempar
+            CastReplication:FireServer(targetPos)
+            
+            local payload = {
+                ["hookPosition"] = targetPos,
+                ["powerPercent"] = 1.0,
+                ["zone"] = ZoneSystem:GetZoneAtPosition(LocalPlayer.Character.HumanoidRootPart.Position) or "Default",
+                ["rodName"] = Rod.Name
+            }
+            
+            task.wait(0.1) -- Jeda tipis biar server nerima Cast dulu
+            YahikoGiver:FireServer(payload) -- Instant Catch Bypass
+            
+            local waitTime = Settings.SpeedMode == "Super Fast" and 0.1 or (Settings.SpeedMode == "Fast" and 0.25 or Settings.BaseDelay)
+            task.wait(waitTime)
+        else
+            task.wait(1)
+        end
+    end
+end
+
+-- [USER INTERFACE TABS]
+local MainTab = Window:CreateTab("Fishing Main", 4483362458)
+local MiscTab = Window:CreateTab("Misc / Streamer", 4483362458)
+
+-- Tab Utama
+MainTab:CreateSection("Automation")
+MainTab:CreateToggle({
+    Name = "Activate Fast Fishing",
+    CurrentValue = false,
+    Flag = "MasterSwitch",
+    Callback = function(v)
+        Settings.MasterSwitch = v
+        if v then task.spawn(InfiniteFishing) end
+    end,
+})
+
+MainTab:CreateDropdown({
+    Name = "Execution Speed",
+    Options = {"Normal", "Fast", "Super Fast"},
+    CurrentValue = "Normal",
+    Callback = function(opt) Settings.SpeedMode = opt end,
+})
+
+MainTab:CreateSlider({
+    Name = "Custom Delay (Sec)",
+    Range = {0.1, 5},
+    Increment = 0.1,
+    Suffix = "s",
+    CurrentValue = 0.5,
+    Callback = function(v) Settings.BaseDelay = v end,
+})
+
+-- Tab Misc
+MiscTab:CreateSection("Identity Spoofing (Local)")
+
+MiscTab:CreateToggle({
+    Name = "Hide Real Name",
+    CurrentValue = false,
+    Callback = function(v) Settings.HideName = v end,
+})
+
+MiscTab:CreateInput({
+    Name = "Display Name Samaran",
+    PlaceholderText = "Contoh: Ren Amamiya",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text) Settings.FakeName = Text end,
+})
+
+MiscTab:CreateToggle({
+    Name = "Fake Level Display",
+    CurrentValue = false,
+    Callback = function(v) Settings.HideLevel = v end,
+})
+
+MiscTab:CreateInput({
+    Name = "Set Fake Level",
+    PlaceholderText = "999",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text) Settings.FakeLevel = Text end,
+})
+
+MiscTab:CreateSection("Anti-UI Junk")
+MiscTab:CreateButton({
+    Name = "Clear All Custom Titles",
+    Callback = function()
+        for _, v in pairs(LocalPlayer.PlayerGui:GetDescendants()) do
+            if v.Name == "CustomTitlePanel" or v.Name:find("Title") then 
+                pcall(function() v:Destroy() end) 
+            end
+        end
+    end,
+})
+
+Rayfield:LoadConfiguration()
